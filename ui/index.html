@@ -3,84 +3,449 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#18211e">
-  <title>LegacyLens | Verification workbench</title>
+  <meta name="theme-color" content="#18241e">
+  <title>LegacyLens | Evidence-Driven Code Modernization Verification</title>
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
 </head>
 <body>
   <aside class="sidebar">
-    <div class="brand"><span class="logo" aria-hidden="true">⌁</span><div>LegacyLens<small>by synerror</small></div></div>
-    <p class="sidebar-label">Workspace</p>
+    <div class="brand">
+      <span class="logo" aria-hidden="true">⌁</span>
+      <div>LegacyLens<small>Verification Platform</small></div>
+    </div>
+    <p class="sidebar-label">Platform</p>
     <nav aria-label="Workspace views">
-      <button class="nav active" data-view="workbench" aria-current="page"><span aria-hidden="true">▦</span>Workbench</button>
-      <button class="nav" data-view="contract"><span aria-hidden="true">≡</span>Behavior contract</button>
-      <button class="nav" data-view="history"><span aria-hidden="true">◷</span>Run history</button>
+      <button class="nav active" data-view="overview" aria-current="page"><span aria-hidden="true">◈</span>Overview</button>
+      <button class="nav" data-view="workbench"><span aria-hidden="true">▦</span>Workbench</button>
+      <button class="nav" data-view="results"><span aria-hidden="true">⊞</span>Results Explorer</button>
+      <button class="nav" data-view="contract"><span aria-hidden="true">≡</span>Behavior Contract</button>
+      <button class="nav" data-view="custom"><span aria-hidden="true">⎇</span>Custom Verify</button>
+      <button class="nav" data-view="history"><span aria-hidden="true">◷</span>Run History</button>
+      <button class="nav" data-view="architecture"><span aria-hidden="true">❖</span>Architecture</button>
     </nav>
-    <div class="sidebar-bottom"><div class="runner"><span class="dot"></span>Local Python runner</div><small>CodeRed ’26 / Round 2</small></div>
+    <div class="sidebar-bottom">
+      <div class="runner"><span class="dot"></span><span id="sidebar-runtime">Local Python runner</span></div>
+      <small id="sidebar-version">Evidence-Driven Gate</small>
+    </div>
   </aside>
+
   <main>
-    <div class="topbar"><div class="crumb"><strong>Invoice service</strong><span>/</span><span id="breadcrumb">Workbench</span></div><span class="local"><span class="dot"></span> LOCAL DEMO</span></div>
+    <div class="topbar">
+      <div class="crumb">
+        <strong>LegacyLens</strong>
+        <span>/</span>
+        <span id="breadcrumb">Overview</span>
+      </div>
+      <div class="topbar-actions">
+        <button id="demo-toggle" class="secondary small-btn" type="button" title="Start guided competition walkthrough">Guided Demo</button>
+        <span class="local"><span class="dot"></span> DETERMINISTIC GATE</span>
+      </div>
+    </div>
+
     <div class="container">
-      <section id="workbench-view">
+      <div id="demo-banner" class="demo-banner" hidden>
+        <div class="demo-banner-head">
+          <div>
+            <span class="eyebrow">Guided Demo Mode</span>
+            <h2 id="demo-step-title">Step 1 of 5: Unsafe Float Optimization</h2>
+            <p id="demo-step-desc">Select Float optimization and run verification to see LegacyLens catch a silent rounding regression at invoice("1.005", 1).</p>
+          </div>
+          <div class="demo-banner-controls">
+            <button id="demo-action" class="primary" type="button">Execute Step</button>
+            <button id="demo-prev" class="secondary" type="button">Prev</button>
+            <button id="demo-next" class="secondary" type="button">Next</button>
+            <button id="demo-close" class="link" type="button" aria-label="Close guided demo">Dismiss</button>
+          </div>
+        </div>
+        <div class="demo-steps-track" id="demo-track"></div>
+      </div>
+
+      <div id="notice" class="notice" role="status" hidden></div>
+
+      <!-- OVERVIEW VIEW -->
+      <section id="overview-view">
         <header class="hero">
-          <div><h1>Verification workbench</h1><p>Replay the invoice contract against a proposed Python change.</p></div>
-          <button id="run" class="primary" disabled><span aria-hidden="true">▷</span><span>Run verification</span></button>
+          <div>
+            <h1>LegacyLens Overview</h1>
+            <p>Evidence-driven behavioral verification for Python code modernization. Proves output and exception equivalence before code review.</p>
+          </div>
+          <div class="hero-actions">
+            <button id="ov-start-demo" class="secondary" type="button">Start Guided Demo</button>
+            <button id="ov-quick-verify" class="primary" type="button"><span aria-hidden="true">▷</span><span>Open Workbench</span></button>
+          </div>
         </header>
-        <div id="notice" class="notice" role="status" hidden></div>
+
+        <div class="kpi-grid" id="ov-kpis">
+          <article class="kpi-card">
+            <small>Latest Gate Status</small>
+            <strong id="ov-status">No runs yet</strong>
+            <span class="kpi-sub" id="ov-status-sub">Run a candidate to evaluate the 24-case contract</span>
+          </article>
+          <article class="kpi-card">
+            <small>Total Verification Runs</small>
+            <strong id="ov-total-runs">0</strong>
+            <span class="kpi-sub">Persisted local audit log</span>
+          </article>
+          <article class="kpi-card">
+            <small>Frozen Contract Cases</small>
+            <strong id="ov-total-cases">24</strong>
+            <span class="kpi-sub" id="ov-contract-hash">Contract SHA-256 loading…</span>
+          </article>
+          <article class="kpi-card">
+            <small>Latest Match / Changed</small>
+            <strong id="ov-latest-ratio">—</strong>
+            <span class="kpi-sub" id="ov-latest-cand">No active verification run</span>
+          </article>
+        </div>
+
+        <div class="overview-grid">
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Modernization Scenarios</h2>
+              <span class="muted-label">Bundled Invoice Suite</span>
+            </div>
+            <div id="ov-scenarios" class="scenario-list"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Latest Verification Breakdown</h2>
+              <button class="link" id="ov-open-results" type="button" disabled>Results Explorer →</button>
+            </div>
+            <div id="ov-chart-area" class="panel-body"></div>
+          </section>
+        </div>
+
+        <section class="panel standalone mt-16">
+          <div class="panel-head">
+            <h2>Recent Activity</h2>
+            <button class="link" id="ov-view-history" type="button">All runs →</button>
+          </div>
+          <div id="ov-recent" class="recent-list"></div>
+        </section>
+      </section>
+
+      <!-- WORKBENCH VIEW -->
+      <section id="workbench-view" hidden>
+        <header class="hero">
+          <div>
+            <h1>Verification Workbench</h1>
+            <p>Inspect source diffs, replay the frozen 24-case invoice contract in isolated subprocesses, and examine deterministic gate evidence.</p>
+          </div>
+          <div class="hero-actions">
+            <button id="open-planner" class="secondary" type="button" hidden>Suggest with Gemini ↗</button>
+            <button id="run" class="primary" type="button" disabled><span aria-hidden="true">▷</span><span>Run verification</span></button>
+          </div>
+        </header>
+
         <section aria-labelledby="candidates-title">
-          <div class="section-label"><h2 id="candidates-title">Candidate change</h2><button id="open-planner" class="link" hidden>Suggest with Gemini ↗</button></div>
+          <div class="section-label">
+            <h2 id="candidates-title">Candidate Modernization Recipes</h2>
+            <span class="muted-label" id="wb-selected-hash">Select a recipe to inspect</span>
+          </div>
           <div id="candidates" class="candidates" aria-label="Candidate change"></div>
         </section>
+
+        <div class="pipeline-bar" id="wb-pipeline" aria-label="Verification execution stages">
+          <div class="pipe-step" data-pipe="ast"><span>1</span>AST Signature Check</div>
+          <div class="pipe-step" data-pipe="base1"><span>2</span>Baseline Run 1</div>
+          <div class="pipe-step" data-pipe="base2"><span>3</span>Baseline Consistency</div>
+          <div class="pipe-step" data-pipe="cand"><span>4</span>Candidate Subprocess</div>
+          <div class="pipe-step" data-pipe="gate"><span>5</span>Behavior Gate</div>
+        </div>
+
         <div class="work-grid">
           <section class="panel patch" aria-labelledby="evidence-tabs">
             <div class="panel-head">
               <div class="tabs" role="group" aria-label="Evidence views" id="evidence-tabs">
-                <button data-tab="diff" aria-pressed="true">Patch diff</button>
-                <button data-tab="matrix" aria-pressed="false">Replay results <span id="replay-count"></span></button>
+                <button data-tab="diff" aria-pressed="true" type="button">Code Diff</button>
+                <button data-tab="matrix" aria-pressed="false" type="button">Quick Replay <span id="replay-count"></span></button>
               </div>
-              <button class="link icon-button" id="patch-download" type="button" aria-label="Download patch" title="Download patch" disabled>↓</button>
+              <div class="panel-head-actions">
+                <span class="diff-legend"><span class="legend-del">Original</span> vs <span class="legend-add">Candidate</span></span>
+                <button class="secondary small-btn" id="patch-download" type="button" disabled>↓ Patch</button>
+              </div>
             </div>
-            <div id="diff-pane"><div class="file-row"><span aria-hidden="true">▤</span> invoice.py <span class="spacer"></span><span id="diff-stats"></span></div><div id="diff" class="diff" tabindex="0" aria-label="Unified patch diff"></div></div>
-            <div id="matrix-pane" hidden><div class="file-row"><button id="filter" class="link" aria-pressed="false" disabled>Show differences</button></div><div id="matrix" class="table-wrap"></div></div>
+            <div id="diff-pane">
+              <div class="file-row">
+                <span aria-hidden="true">▤</span>
+                <span>Original: <code>invoice/legacy.py</code> → Candidate: <code id="diff-target-name">invoice.py</code></span>
+                <span class="spacer"></span>
+                <span id="diff-stats"></span>
+              </div>
+              <div id="diff" class="diff" tabindex="0" aria-label="Syntax-highlighted patch diff"></div>
+            </div>
+            <div id="matrix-pane" hidden>
+              <div class="file-row">
+                <button id="filter" class="link" aria-pressed="false" type="button" disabled>Show differences</button>
+                <span class="spacer"></span>
+                <button id="wb-to-explorer" class="link" type="button" disabled>Open full Results Explorer →</button>
+              </div>
+              <div id="matrix" class="table-wrap"></div>
+            </div>
           </section>
+
           <section class="panel gate" aria-labelledby="gate-title">
-            <div class="panel-head"><h2 id="gate-title"><span class="gate-icon" aria-hidden="true">◇</span> Behavior gate</h2><span class="hash" id="hash"></span></div>
+            <div class="panel-head">
+              <h2 id="gate-title"><span class="gate-icon" aria-hidden="true">◇</span> Behavior Gate</h2>
+              <span class="hash" id="hash"></span>
+            </div>
             <div id="result" class="result" aria-live="polite">
-              <div class="empty"><span aria-hidden="true">◎</span><h3>Ready to replay</h3><p>Select a candidate and run the frozen invoice cases. The gate checks returned values and exceptions.</p></div>
+              <div class="empty">
+                <span aria-hidden="true">◎</span>
+                <h3>Ready to replay</h3>
+                <p>Select a candidate and click Run verification. The gate checks returned values, exception types, and error messages.</p>
+              </div>
             </div>
             <div class="gate-actions">
-              <button id="evidence" class="secondary" disabled><span aria-hidden="true">↓</span> Evidence JSON</button>
-              <button id="probe-open" class="secondary">Try an input</button>
+              <button id="evidence" class="secondary" type="button" disabled><span aria-hidden="true">↓</span> JSON</button>
+              <button id="report-html" class="secondary" type="button" disabled><span aria-hidden="true">▤</span> HTML Report</button>
+              <button id="report-print" class="secondary" type="button" disabled><span aria-hidden="true">⎙</span> Print</button>
+              <button id="probe-open" class="secondary" type="button">Try an input</button>
             </div>
           </section>
         </div>
-        <footer><span><strong>Gate policy</strong> · Every frozen case must match. A maintainer reviews any passing patch.</span><span id="footer-runtime">Python / offline recipes</span></footer>
+
+        <section class="panel standalone mt-16" id="ai-assist-panel">
+          <div class="panel-head">
+            <h2>Review Assistant <span class="badge-neutral">Non-Authoritative</span></h2>
+            <button id="explain-btn" class="secondary small-btn" type="button" disabled>Generate Review Notes</button>
+          </div>
+          <div id="ai-assist-body" class="panel-body muted-text">
+            Run verification to inspect deterministic review notes or optional Gemini explanations. The Behavior Gate verdict is always authoritative.
+          </div>
+        </section>
+
+        <footer>
+          <span><strong>Gate policy</strong> · Every frozen case must match baseline run 1, baseline run 2, and the contract.</span>
+          <span id="footer-runtime">Python / local runner</span>
+        </footer>
       </section>
+
+      <!-- RESULTS EXPLORER VIEW -->
+      <section id="results-view" hidden>
+        <header class="hero">
+          <div>
+            <h1>Results Explorer</h1>
+            <p>Inspect every evaluated test case, compare baseline vs candidate outputs, and diagnose behavioral counterexamples.</p>
+          </div>
+          <div class="hero-actions">
+            <select id="res-run-select" class="compact-select" aria-label="Select verification run"></select>
+            <button id="res-download-json" class="secondary" type="button" disabled>↓ JSON Evidence</button>
+            <button id="res-download-html" class="secondary" type="button" disabled>▤ HTML Report</button>
+          </div>
+        </header>
+
+        <div id="res-summary-bar" class="res-summary-bar" hidden></div>
+
+        <section class="panel standalone">
+          <div class="panel-head wrap-head">
+            <div class="filter-pills" role="group" aria-label="Filter test cases">
+              <button class="pill active" data-res-filter="all" type="button">All <span id="cnt-all">0</span></button>
+              <button class="pill" data-res-filter="match" type="button">Matching <span id="cnt-match">0</span></button>
+              <button class="pill" data-res-filter="changed" type="button">Changed <span id="cnt-changed">0</span></button>
+              <button class="pill" data-res-filter="exception" type="button">Exceptions <span id="cnt-exception">0</span></button>
+            </div>
+            <input id="res-search" class="search-input" type="search" placeholder="Filter by ID, case name, input, or explanation…" aria-label="Search test cases">
+          </div>
+          <div id="res-table-wrap" class="table-wrap tall-table"></div>
+        </section>
+      </section>
+
+      <!-- BEHAVIOR CONTRACT VIEW -->
       <section id="contract-view" hidden>
-        <header class="hero"><div><h1>Behavior contract</h1><p>The expected outputs and errors used for every candidate.</p></div><button id="contract-download" class="secondary">↓ Download contract</button></header>
-        <section class="panel standalone"><div class="panel-head"><h2>Frozen invoice cases</h2><span class="hash" id="contract-hash"></span></div><div id="contract-table" class="table-wrap"></div></section>
+        <header class="hero">
+          <div>
+            <h1>Behavior Contract</h1>
+            <p>Authoritative behavioral specification defining expected outputs, rounding rules, and exception requirements.</p>
+          </div>
+          <button id="contract-download" class="secondary" type="button">↓ Download Contract JSON</button>
+        </header>
+
+        <div class="contract-meta-bar panel panel-body mb-16">
+          <div><small>Contract Version</small><strong id="contract-version">1.0.0</strong></div>
+          <div><small>Frozen Test Cases</small><strong id="contract-count">24</strong></div>
+          <div><small>Content Fingerprint (SHA-256)</small><code id="contract-hash">Loading…</code></div>
+          <div><small>Gate Enforcement</small><strong>Zero regressions permitted</strong></div>
+        </div>
+
+        <section class="mb-16">
+          <div class="section-label">
+            <h2>Implemented Contract Rules &amp; Traceability</h2>
+            <span class="muted-label">Click any test ID to inspect</span>
+          </div>
+          <div id="contract-rules" class="rules-grid"></div>
+        </section>
+
+        <section class="panel standalone">
+          <div class="panel-head">
+            <h2>Frozen Invoice Cases (24)</h2>
+            <div class="filter-pills" id="contract-group-pills">
+              <button class="pill active" data-contract-group="all" type="button">All</button>
+              <button class="pill" data-contract-group="Everyday" type="button">Everyday</button>
+              <button class="pill" data-contract-group="Rounding" type="button">Rounding</button>
+              <button class="pill" data-contract-group="Validation" type="button">Validation</button>
+              <button class="pill" data-contract-group="Boundaries" type="button">Boundaries</button>
+            </div>
+          </div>
+          <div id="contract-table" class="table-wrap tall-table"></div>
+        </section>
       </section>
+
+      <!-- CUSTOM VERIFY VIEW -->
+      <section id="custom-view" hidden>
+        <header class="hero">
+          <div>
+            <h1>Custom Python Verification</h1>
+            <p>Compare two pure-Python files in isolated child subprocesses without touching the frozen invoice contract.</p>
+          </div>
+          <div class="hero-actions">
+            <button id="cus-load-bug" class="secondary" type="button">Load Regression Sample</button>
+            <button id="cus-load-safe" class="secondary" type="button">Load Safe Sample</button>
+          </div>
+        </header>
+
+        <div class="isolation-banner mb-16" id="cus-isolation-banner">
+          <div>
+            <strong>Isolation &amp; Python Subset Boundary</strong>
+            <p id="cus-isolation-desc">Loading isolation policy…</p>
+          </div>
+          <span class="badge-good">Contract Isolated</span>
+        </div>
+
+        <div class="custom-editors mb-16">
+          <section class="panel">
+            <div class="panel-head">
+              <h2>1. Original Python File</h2>
+              <label class="file-upload-btn">
+                Upload .py
+                <input id="cus-base-file" type="file" accept=".py" hidden>
+              </label>
+            </div>
+            <div class="file-row"><span id="cus-base-fname">original.py</span><span class="spacer"></span><span>Max 32 KB</span></div>
+            <textarea id="cus-base-src" class="code-input" spellcheck="false" aria-label="Original Python source"></textarea>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h2>2. Modified Candidate File</h2>
+              <label class="file-upload-btn">
+                Upload .py
+                <input id="cus-cand-file" type="file" accept=".py" hidden>
+              </label>
+            </div>
+            <div class="file-row"><span id="cus-cand-fname">modified.py</span><span class="spacer"></span><span>Max 32 KB</span></div>
+            <textarea id="cus-cand-src" class="code-input" spellcheck="false" aria-label="Modified Python source"></textarea>
+          </section>
+        </div>
+
+        <div class="custom-config-grid mb-16">
+          <section class="panel panel-body">
+            <h3>3. Entry Function &amp; Safety Inspection</h3>
+            <p class="muted-text mt-4">Validate AST subset rules and select a compatible top-level function present in both files.</p>
+            <div class="row-controls mt-12">
+              <button id="cus-inspect" class="secondary" type="button">Validate &amp; Discover Functions</button>
+              <select id="cus-func" aria-label="Target function"></select>
+            </div>
+            <div id="cus-inspect-status" class="mt-8 muted-text"></div>
+          </section>
+
+          <section class="panel panel-body">
+            <h3>4. Test Inputs (JSON list, max 25 cases)</h3>
+            <p class="muted-text mt-4">Each item requires <code>"args": [...]</code> and an optional <code>"label"</code>.</p>
+            <textarea id="cus-cases" class="code-input small-code mt-8" spellcheck="false" aria-label="Custom test cases JSON"></textarea>
+            <div class="row-controls mt-12">
+              <input id="cus-run-name" type="text" placeholder="Run label (optional)" maxlength="80">
+              <button id="cus-run" class="primary" type="button">Run Isolated Verification</button>
+            </div>
+          </section>
+        </div>
+
+        <section id="cus-result-panel" class="panel standalone" hidden>
+          <div class="panel-head">
+            <h2>Custom Verification Result</h2>
+            <div class="panel-head-actions">
+              <button id="cus-open-explorer" class="link" type="button">Open in Results Explorer →</button>
+              <button id="cus-json" class="secondary small-btn" type="button">↓ JSON</button>
+              <button id="cus-html" class="secondary small-btn" type="button">▤ HTML Report</button>
+            </div>
+          </div>
+          <div id="cus-result-body" class="panel-body"></div>
+        </section>
+      </section>
+
+      <!-- RUN HISTORY VIEW -->
       <section id="history-view" hidden>
-        <header class="hero"><div><h1>Run history</h1><p>Reopen any verdict from this browser session.</p></div></header>
+        <header class="hero">
+          <div>
+            <h1>Run History</h1>
+            <p>Audit log of previous verification runs persisted locally. Reopen any run to inspect diffs, counterexamples, and reports.</p>
+          </div>
+          <div class="hero-actions">
+            <button id="history-clear" class="secondary" type="button">Clear History</button>
+          </div>
+        </header>
         <section class="panel standalone" id="run-history" aria-live="polite"></section>
+      </section>
+
+      <!-- ARCHITECTURE VIEW -->
+      <section id="architecture-view" hidden>
+        <header class="hero">
+          <div>
+            <h1>System Architecture</h1>
+            <p>End-to-end deterministic verification pipeline from frontend workbench to isolated execution and cryptographic evidence.</p>
+          </div>
+        </header>
+
+        <section class="panel standalone mb-16">
+          <div class="panel-head">
+            <h2>Interactive Pipeline Diagram</h2>
+            <span class="muted-label">Click any stage to inspect module boundaries</span>
+          </div>
+          <div class="panel-body">
+            <div id="arch-diagram" class="arch-diagram"></div>
+            <div id="arch-inspector" class="arch-inspector mt-16"></div>
+          </div>
+        </section>
+
+        <section class="panel standalone">
+          <div class="panel-head"><h2>Actual Technology Stack</h2></div>
+          <div class="panel-body stack-grid">
+            <div><strong>Backend Engine</strong><p>Python 3.10+ standard library (<code>http.server</code>, <code>ast</code>, <code>difflib</code>, <code>subprocess</code>, <code>hashlib</code>).</p></div>
+            <div><strong>Isolation Boundary</strong><p>Isolated child Python processes (<code>-I -B</code>), stripped env, temp cwd, AST allowlist, and Win32 Job Object / POSIX rlimit.</p></div>
+            <div><strong>Frontend UI</strong><p>Zero-dependency HTML5, CSS3, and vanilla ES2022 JS served under strict <code>Content-Security-Policy</code>.</p></div>
+            <div><strong>Optional AI Assist</strong><p>Gemini Developer API structured JSON output for planning &amp; non-authoritative review notes only.</p></div>
+          </div>
+        </section>
       </section>
     </div>
   </main>
+
   <dialog id="probe-dialog">
     <form id="probe-form">
       <div class="dialog-header"><h2>Try an invoice input</h2><button type="button" class="link close" aria-label="Close">×</button></div>
-      <p>This comparison is exploratory. The frozen contract decides the verdict.</p>
-      <div class="fields"><label>Amount<input id="probe-amount" value="1.005" maxlength="40" required></label><label>Quantity<input type="number" id="probe-quantity" value="1" min="-1000000" max="1000000" step="1" required></label></div>
+      <p>Exploratory live comparison between baseline and selected candidate. The frozen 24-case contract decides the gate verdict.</p>
+      <div class="fields">
+        <label>Amount<input id="probe-amount" value="1.005" maxlength="40" required></label>
+        <label>Quantity<input type="number" id="probe-quantity" value="1" min="-1000000" max="1000000" step="1" required></label>
+      </div>
       <button class="primary" type="submit">Compare both revisions</button>
       <div id="probe-result" aria-live="polite"></div>
     </form>
   </dialog>
+
   <dialog id="planner-dialog">
     <form id="planner-form">
       <div class="dialog-header"><h2>Suggest a candidate</h2><button type="button" class="link close" aria-label="Close">×</button></div>
-      <p>Gemini receives the goal, demo function signature and three recipe descriptions.</p>
-      <label>Modernization goal<select id="goal"><option value="readability">Improve readability</option><option value="arithmetic">Change arithmetic</option><option value="validation">Change validation</option></select></label>
+      <p>Gemini receives only the goal, function signature, and bundled recipe descriptions. The Behavior Gate independently verifies the code.</p>
+      <label>Modernization goal
+        <select id="goal">
+          <option value="readability">Improve readability</option>
+          <option value="arithmetic">Change arithmetic</option>
+          <option value="validation">Change validation</option>
+        </select>
+      </label>
       <button class="primary" type="submit">Request suggestion</button>
       <div id="planner-result" aria-live="polite"></div>
     </form>
