@@ -1,0 +1,250 @@
+[
+  {
+    "id": "EVE-01",
+    "group": "Everyday",
+    "label": "Single item",
+    "amount": "19.95",
+    "quantity": 1,
+    "expected": {
+      "return": "19.95"
+    }
+  },
+  {
+    "id": "EVE-02",
+    "group": "Everyday",
+    "label": "Three items",
+    "amount": "4.20",
+    "quantity": 3,
+    "expected": {
+      "return": "12.60"
+    }
+  },
+  {
+    "id": "EVE-03",
+    "group": "Everyday",
+    "label": "Zero amount",
+    "amount": "0",
+    "quantity": 7,
+    "expected": {
+      "return": "0.00"
+    }
+  },
+  {
+    "id": "EVE-04",
+    "group": "Everyday",
+    "label": "Whole amount",
+    "amount": "42",
+    "quantity": 2,
+    "expected": {
+      "return": "84.00"
+    }
+  },
+  {
+    "id": "EVE-05",
+    "group": "Everyday",
+    "label": "Large amount",
+    "amount": "999999.99",
+    "quantity": 2,
+    "expected": {
+      "return": "1999999.98"
+    }
+  },
+  {
+    "id": "EVE-06",
+    "group": "Everyday",
+    "label": "Leading zeros",
+    "amount": "0007.10",
+    "quantity": 1,
+    "expected": {
+      "return": "7.10"
+    }
+  },
+  {
+    "id": "ROU-01",
+    "group": "Rounding",
+    "label": "Half-cent tie",
+    "amount": "1.005",
+    "quantity": 1,
+    "expected": {
+      "return": "1.01"
+    }
+  },
+  {
+    "id": "ROU-02",
+    "group": "Rounding",
+    "label": "Below half cent",
+    "amount": "1.0049",
+    "quantity": 1,
+    "expected": {
+      "return": "1.00"
+    }
+  },
+  {
+    "id": "ROU-03",
+    "group": "Rounding",
+    "label": "Above half cent",
+    "amount": "1.0051",
+    "quantity": 1,
+    "expected": {
+      "return": "1.01"
+    }
+  },
+  {
+    "id": "ROU-04",
+    "group": "Rounding",
+    "label": "Binary precision",
+    "amount": "2.675",
+    "quantity": 1,
+    "expected": {
+      "return": "2.68"
+    }
+  },
+  {
+    "id": "ROU-05",
+    "group": "Rounding",
+    "label": "Tie after multiplication",
+    "amount": "0.335",
+    "quantity": 3,
+    "expected": {
+      "return": "1.01"
+    }
+  },
+  {
+    "id": "ROU-06",
+    "group": "Rounding",
+    "label": "Smallest tie",
+    "amount": "0.005",
+    "quantity": 1,
+    "expected": {
+      "return": "0.01"
+    }
+  },
+  {
+    "id": "VAL-01",
+    "group": "Validation",
+    "label": "Zero quantity",
+    "amount": "12.00",
+    "quantity": 0,
+    "expected": {
+      "error": "ValueError",
+      "message": "quantity must be a positive integer"
+    }
+  },
+  {
+    "id": "VAL-02",
+    "group": "Validation",
+    "label": "Negative quantity",
+    "amount": "12.00",
+    "quantity": -1,
+    "expected": {
+      "error": "ValueError",
+      "message": "quantity must be a positive integer"
+    }
+  },
+  {
+    "id": "VAL-03",
+    "group": "Validation",
+    "label": "Boolean quantity",
+    "amount": "12.00",
+    "quantity": true,
+    "expected": {
+      "error": "ValueError",
+      "message": "quantity must be a positive integer"
+    }
+  },
+  {
+    "id": "VAL-04",
+    "group": "Validation",
+    "label": "String quantity",
+    "amount": "12.00",
+    "quantity": "2",
+    "expected": {
+      "error": "ValueError",
+      "message": "quantity must be a positive integer"
+    }
+  },
+  {
+    "id": "VAL-05",
+    "group": "Validation",
+    "label": "Negative amount",
+    "amount": "-3.25",
+    "quantity": 1,
+    "expected": {
+      "error": "ValueError",
+      "message": "amount must be finite and non-negative"
+    }
+  },
+  {
+    "id": "VAL-06",
+    "group": "Validation",
+    "label": "NaN amount",
+    "amount": "NaN",
+    "quantity": 1,
+    "expected": {
+      "error": "ValueError",
+      "message": "amount must be finite and non-negative"
+    }
+  },
+  {
+    "id": "BOU-01",
+    "group": "Boundaries",
+    "label": "Infinity",
+    "amount": "Infinity",
+    "quantity": 1,
+    "expected": {
+      "error": "ValueError",
+      "message": "amount must be finite and non-negative"
+    }
+  },
+  {
+    "id": "BOU-02",
+    "group": "Boundaries",
+    "label": "Exponent input",
+    "amount": "1.2E+2",
+    "quantity": 2,
+    "expected": {
+      "return": "240.00"
+    }
+  },
+  {
+    "id": "BOU-03",
+    "group": "Boundaries",
+    "label": "Formatting spaces",
+    "amount": " 1.25 ",
+    "quantity": 2,
+    "expected": {
+      "return": "2.50"
+    }
+  },
+  {
+    "id": "BOU-04",
+    "group": "Boundaries",
+    "label": "Signed zero",
+    "amount": "-0.00",
+    "quantity": 1,
+    "expected": {
+      "return": "-0.00"
+    }
+  },
+  {
+    "id": "BOU-05",
+    "group": "Boundaries",
+    "label": "Malformed amount",
+    "amount": "abc",
+    "quantity": 1,
+    "expected": {
+      "error": "InvalidOperation",
+      "message": "[<class 'decimal.ConversionSyntax'>]"
+    }
+  },
+  {
+    "id": "BOU-06",
+    "group": "Boundaries",
+    "label": "Just below one cent",
+    "amount": "0.009",
+    "quantity": 1,
+    "expected": {
+      "return": "0.01"
+    }
+  }
+]

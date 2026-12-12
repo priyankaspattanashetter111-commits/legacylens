@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18211e">
+  <title>LegacyLens | Verification workbench</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="logo" aria-hidden="true">⌁</span><div>LegacyLens<small>by synerror</small></div></div>
+    <p class="sidebar-label">Workspace</p>
+    <nav aria-label="Workspace views">
+      <button class="nav active" data-view="workbench" aria-current="page"><span aria-hidden="true">▦</span>Workbench</button>
+      <button class="nav" data-view="contract"><span aria-hidden="true">≡</span>Behavior contract</button>
+      <button class="nav" data-view="history"><span aria-hidden="true">◷</span>Run history</button>
+    </nav>
+    <div class="sidebar-bottom"><div class="runner"><span class="dot"></span>Local Python runner</div><small>CodeRed ’26 / Round 2</small></div>
+  </aside>
+  <main>
+    <div class="topbar"><div class="crumb"><strong>Invoice service</strong><span>/</span><span id="breadcrumb">Workbench</span></div><span class="local"><span class="dot"></span> LOCAL DEMO</span></div>
+    <div class="container">
+      <section id="workbench-view">
+        <header class="hero">
+          <div><h1>Verification workbench</h1><p>Replay the invoice contract against a proposed Python change.</p></div>
+          <button id="run" class="primary" disabled><span aria-hidden="true">▷</span><span>Run verification</span></button>
+        </header>
+        <div id="notice" class="notice" role="status" hidden></div>
+        <section aria-labelledby="candidates-title">
+          <div class="section-label"><h2 id="candidates-title">Candidate change</h2><button id="open-planner" class="link" hidden>Suggest with Gemini ↗</button></div>
+          <div id="candidates" class="candidates" aria-label="Candidate change"></div>
+        </section>
+        <div class="work-grid">
+          <section class="panel patch" aria-labelledby="evidence-tabs">
+            <div class="panel-head">
+              <div class="tabs" role="group" aria-label="Evidence views" id="evidence-tabs">
+                <button data-tab="diff" aria-pressed="true">Patch diff</button>
+                <button data-tab="matrix" aria-pressed="false">Replay results <span id="replay-count"></span></button>
+              </div>
+              <button class="link icon-button" id="patch-download" type="button" aria-label="Download patch" title="Download patch" disabled>↓</button>
+            </div>
+            <div id="diff-pane"><div class="file-row"><span aria-hidden="true">▤</span> invoice.py <span class="spacer"></span><span id="diff-stats"></span></div><div id="diff" class="diff" tabindex="0" aria-label="Unified patch diff"></div></div>
+            <div id="matrix-pane" hidden><div class="file-row"><button id="filter" class="link" aria-pressed="false" disabled>Show differences</button></div><div id="matrix" class="table-wrap"></div></div>
+          </section>
+          <section class="panel gate" aria-labelledby="gate-title">
+            <div class="panel-head"><h2 id="gate-title"><span class="gate-icon" aria-hidden="true">◇</span> Behavior gate</h2><span class="hash" id="hash"></span></div>
+            <div id="result" class="result" aria-live="polite">
+              <div class="empty"><span aria-hidden="true">◎</span><h3>Ready to replay</h3><p>Select a candidate and run the frozen invoice cases. The gate checks returned values and exceptions.</p></div>
+            </div>
+            <div class="gate-actions">
+              <button id="evidence" class="secondary" disabled><span aria-hidden="true">↓</span> Evidence JSON</button>
+              <button id="probe-open" class="secondary">Try an input</button>
+            </div>
+          </section>
+        </div>
+        <footer><span><strong>Gate policy</strong> · Every frozen case must match. A maintainer reviews any passing patch.</span><span id="footer-runtime">Python / offline recipes</span></footer>
+      </section>
+      <section id="contract-view" hidden>
+        <header class="hero"><div><h1>Behavior contract</h1><p>The expected outputs and errors used for every candidate.</p></div><button id="contract-download" class="secondary">↓ Download contract</button></header>
+        <section class="panel standalone"><div class="panel-head"><h2>Frozen invoice cases</h2><span class="hash" id="contract-hash"></span></div><div id="contract-table" class="table-wrap"></div></section>
+      </section>
+      <section id="history-view" hidden>
+        <header class="hero"><div><h1>Run history</h1><p>Reopen any verdict from this browser session.</p></div></header>
+        <section class="panel standalone" id="run-history" aria-live="polite"></section>
+      </section>
+    </div>
+  </main>
+  <dialog id="probe-dialog">
+    <form id="probe-form">
+      <div class="dialog-header"><h2>Try an invoice input</h2><button type="button" class="link close" aria-label="Close">×</button></div>
+      <p>This comparison is exploratory. The frozen contract decides the verdict.</p>
+      <div class="fields"><label>Amount<input id="probe-amount" value="1.005" maxlength="40" required></label><label>Quantity<input type="number" id="probe-quantity" value="1" min="-1000000" max="1000000" step="1" required></label></div>
+      <button class="primary" type="submit">Compare both revisions</button>
+      <div id="probe-result" aria-live="polite"></div>
+    </form>
+  </dialog>
+  <dialog id="planner-dialog">
+    <form id="planner-form">
+      <div class="dialog-header"><h2>Suggest a candidate</h2><button type="button" class="link close" aria-label="Close">×</button></div>
+      <p>Gemini receives the goal, demo function signature and three recipe descriptions.</p>
+      <label>Modernization goal<select id="goal"><option value="readability">Improve readability</option><option value="arithmetic">Change arithmetic</option><option value="validation">Change validation</option></select></label>
+      <button class="primary" type="submit">Request suggestion</button>
+      <div id="planner-result" aria-live="polite"></div>
+    </form>
+  </dialog>
+</body>
+</html>
